@@ -2,17 +2,8 @@ require 'stringio'
 default_path = File.expand_path('../input-3.txt', __dir__)
 arg = ARGV[0]
 
-input = if arg.nil?
-          unless File.exist?(default_path)
-            warn "Default input file not found: #{default_path}"
-            exit 1
-          end
-          File.open(default_path, 'r')
-        elsif File.exist?(arg)
-          File.open(arg, 'r')
-        else
-          StringIO.new(arg)
-        end
+# input_txt = File.open(default_path, 'r')
+input = File.readlines(default_path, chomp: true).join
 
 total_number_of_instructions = 0
 
@@ -38,18 +29,12 @@ def valid_instruction(barcode, instruction_length)
     return true
 end
 
-begin
-  input.each_line(chomp: true).with_index do |line, index|
-    next if line.empty?
-    for i in 1..line.length
-        is_valid = valid_instruction(line, i)
-        if is_valid
-            total_number_of_instructions += i
-            break # break out of this for loop and move on to the next line
-        end
+for i in 1..input.length
+    is_valid = valid_instruction(input, i)
+    if is_valid
+        total_number_of_instructions += i
+        break # break out of this for loop and move on to the next line
     end
-  end
-ensure
-  input.close
 end
+
 puts "total number of instructions: #{total_number_of_instructions}"
